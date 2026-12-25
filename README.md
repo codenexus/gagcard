@@ -22,6 +22,8 @@ Use the Cloudflare account that owns your chosen domain. The Git integration bui
 4. In the Worker runtime settings, add `GIFT_KEY` as a **secret**. Use a 32-byte base64 key generated locally with `openssl rand -base64 32` and keep a copy in your password manager.
 5. Bypass custom Cloudflare cache rules for the gift hostname and exclude it from analytics exports or request logs that collect full URLs. Verify sign-in and gift reveal with dummy data before loading a real gift.
 
+If Access is unavailable, set the build variable `GAGCARD_ADMIN_AUTH=password` and skip the Access application and its two build variables. Add a Worker runtime secret named `ADMIN_PASSWORD` using a random value from `openssl rand -hex 32`. The browser prompts for the username `admin` and that password over HTTPS. Remove the runtime secret when switching back to Access.
+
 ## Deploy manually
 
 Use Node.js 24 or later, a Cloudflare account and a domain in that account. Choose the final HTTPS hostname before making any cards.
@@ -42,6 +44,8 @@ Use Node.js 24 or later, a Cloudflare account and a domain in that account. Choo
    When prompted for the secret, paste a 32-byte base64 key generated locally with `openssl rand -base64 32`.
 
 7. With dummy data, verify a signed-out browser prompts for Access on both admin paths and a signed-in browser can create and activate a card. Check that the recipient URL works signed out, reveals only after pressing **Reveal gift**, and stops revealing after deactivation. Test the SVG on the final hostname before printing.
+
+For password authentication with a manual deployment, omit `ACCESS_AUD` and `ACCESS_ISSUER` and set the `ADMIN_PASSWORD` secret after deploying.
 
 ## Use and reuse a card
 

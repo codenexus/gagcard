@@ -48,6 +48,9 @@ async function getSigningKey(issuer, kid) {
 }
 
 export async function isAdmin(request, env) {
+  if (env.ADMIN_PASSWORD) {
+    return verifyAdminPassword(request, env.ADMIN_PASSWORD);
+  }
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   const issuer = env.ACCESS_ISSUER;
   const audience = env.ACCESS_AUD;
@@ -74,6 +77,26 @@ export async function isAdmin(request, env) {
     return await crypto.subtle.verify(
       'RSASSA-PKCS1-v1_5', key, decode(signature), encoder.encode(header + '.' + payload),
     );
+  } catch {
+    return false;
+  }
+}
+
+async function verifyAdminPassword(request, password) {
+  const header = request.headers.get('Authorization') || '';
+  if (password.length < 32 || header.length > 512 || !/^Basic [A-Za-z0-9+/]+=*$/i.test(header)) {
+    return false;
+  }
+  try {
+    const credentials = atob(header.slice(6));
+    if (!credentials.startsWith('admin:')) return false;
+    const submitted = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(credentials.slice(6))));
+    const expected = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(password)));
+    let different = 0;
+    for (let index = 0; index < expected.length; index++) {
+      different |= submitted[index] ^ expected[index];
+    }
+    return different === 0;
   } catch {
     return false;
   }

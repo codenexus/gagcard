@@ -73,9 +73,9 @@ function createResponder(admin) {
     'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`,
   };
   return {
-    html(title, body, status = 200, copy = false) {
+    html(title, body, status = 200, copy = false, extraHeaders = {}) {
       return new Response(page(title, body, nonce, copy), {
-        status, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' },
+        status, headers: { ...headers, ...extraHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       });
     },
     redirect(location) {
@@ -93,7 +93,14 @@ function createResponder(admin) {
 }
 
 async function adminRoute(request, env, url, response) {
-  if (!await isAdmin(request, env)) return response.html('Sign-in required', '', 403);
+  if (!await isAdmin(request, env)) {
+    if (env.ADMIN_PASSWORD) {
+      return response.html('Sign-in required', '', 401, false, {
+        'WWW-Authenticate': 'Basic realm="Gagcard admin", charset="UTF-8"',
+      });
+    }
+    return response.html('Sign-in required', '', 403);
+  }
   const creating = url.pathname === '/admin';
   const match = adminPattern.exec(url.pathname);
   if (!creating && !match) return response.html('Page unavailable', '', 404);
