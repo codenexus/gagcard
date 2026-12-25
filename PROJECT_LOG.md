@@ -7,3 +7,7 @@ Built the first Gagcard Worker, D1 schema, Access-protected admin, recipient flo
 ## 2026-12-25
 
 Added a Workers Builds deployment path that follows the existing CodeNexus site's Git integration. Build settings generate the Wrangler configuration from dashboard variables. The encryption key stays in the Worker runtime secrets. GitHub publication and live setup are pending.
+
+## 2026-12-25
+
+Verified the CodeNexus Cloudflare zone and provisioned its Gagcard D1 database. Added an HTTPS password option for the admin after the account rejected creation of an Access application. Retained Access support for installations that can provision it.

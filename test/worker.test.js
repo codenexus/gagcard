@@ -120,3 +120,23 @@ test('an authorized admin can reuse a card without changing its QR', async t => 
   assert.doesNotMatch(reused, /SPEND-123|data:image\/png/);
   assert.equal(await (await admin(path + '/qr.svg')).text(), svg);
 });
+
+test('password mode challenges unauthenticated admin requests and requires the full credential', async () => {
+  const origin = 'https://gift.example.test';
+  const password = crypto.getRandomValues(new Uint8Array(32)).toHex();
+  const env = {
+    PUBLIC_ORIGIN: origin,
+    ADMIN_PASSWORD: password,
+    DB: { prepare: () => ({ all: async () => ({ results: [] }) }) },
+  };
+  const admin = authorization => worker.fetch(new Request(origin + '/admin', {
+    headers: authorization ? { Authorization: authorization } : {},
+  }), env);
+  const challenge = await admin();
+  assert.equal(challenge.status, 401);
+  assert.match(challenge.headers.get('WWW-Authenticate'), /^Basic /);
+  assert.match(challenge.headers.get('Cache-Control'), /no-store/);
+  assert.equal((await admin('Basic ' + btoa('admin:' + password + 'x'))).status, 401);
+  assert.equal((await admin('Basic ' + btoa('visitor:' + password))).status, 401);
+  assert.equal((await admin('Basic ' + btoa('admin:' + password))).status, 200);
+});
