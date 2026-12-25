@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+wrangler.jsonc
+.dev.vars*
+.env*
+*.3mf
+*.stl
+*.svg
+wrangler.build.jsonc
